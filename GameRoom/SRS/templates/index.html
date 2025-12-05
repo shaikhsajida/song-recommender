@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎵 AI Emotion Music</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #videoElement {
+            width: 300px;
+            border: 3px solid #fff;
+            border-radius: 10px;
+        }
+        #captureBtn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body class="bg-dark text-white text-center p-4">
+
+    <h1 class="mb-3">🎶 AI Emotion-Based Song Player 🎶</h1>
+    <p>Allow webcam → We’ll detect your mood → Play a matching song!</p>
+
+    <!-- Webcam Stream -->
+    <video autoplay="true" id="videoElement"></video>
+    <br>
+    <button id="captureBtn" class="btn btn-warning mt-3">📸 Capture & Detect Emotion</button>
+
+    <!-- Hidden Canvas -->
+    <canvas id="canvas" width="300" height="300" style="display:none;"></canvas>
+
+    <!-- Form to send image -->
+    <form id="emotionForm" method="POST" enctype="multipart/form-data" action="/detect_emotion">
+        <input type="hidden" name="imageData" id="imageData">
+    </form>
+
+    <script>
+        const video = document.querySelector("#videoElement");
+        const canvas = document.getElementById("canvas");
+        const context = canvas.getContext("2d");
+        const captureBtn = document.getElementById("captureBtn");
+        const imageDataInput = document.getElementById("imageData");
+        const emotionForm = document.getElementById("emotionForm");
+
+        // Access webcam
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => { console.log("Error accessing webcam:", err); });
+
+        // Capture frame & send to Flask
+        captureBtn.addEventListener("click", () => {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL("image/png");
+            imageDataInput.value = imageData;
+            emotionForm.submit();
+        });
+    </script>
+</body>
+</html>
